@@ -1,0 +1,16 @@
+{
+  "architecture": "Conv1d x2 + GRU(48) + engineered features -> 3 heads",
+  "epochs": 25,
+  "failure_risk": {
+    "roc_auc": 0.9462,
+    "f1": 0.7662
+  },
+  "rul": {
+    "mae_hours": 170.85,
+    "rmse_hours": 241.38
+  },
+  "fault_type": {
+    "accuracy": 0.9198,
+    "macro_f1": 0.9191
+  }
+}

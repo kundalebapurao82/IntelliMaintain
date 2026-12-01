@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+iot_env/
+.pytest_cache/
+
+# secrets & generated runtime data (never commit)
+backend/.env
+backend/certs/
+backend/data/
+deploy/.env
+hardware/esp32_firmware/IntelliMaintainNode/config.h
+hardware/raspberry_pi_gateway/gateway.env
+hardware/raspberry_pi_gateway/ca.crt
+
+# trained models are reproducible with `python run.py train`
+backend/models/*.joblib
+backend/models/*.pt
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+
+.DS_Store
+Thumbs.db

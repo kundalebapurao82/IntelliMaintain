@@ -1,0 +1,82 @@
+# Production-style deployment:
+#   TimescaleDB  +  Eclipse Mosquitto (TLS, auth/ACL via the backend)  +  API/dashboard  +  optional simulator
+#
+#   cd deploy
+#   cp .env.example .env        # set secrets
+#   docker compose up -d --build
+#   docker compose --profile demo up -d simulator     # virtual sensor fleet (omit with real hardware)
+#
+# Dashboard: http://<host>:8000   MQTT/TLS for devices: <host>:8883
+name: intellimaintain
+
+x-backend: &backend
+  build: { context: .., dockerfile: deploy/Dockerfile }
+  image: intellimaintain-backend:latest
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://intellimaintain:${POSTGRES_PASSWORD}@timescaledb:5432/intellimaintain
+    MQTT_HOST: mosquitto
+    MQTT_TLS_PORT: "8883"
+    MQTT_USE_TLS: "true"
+    BROKER_AUTH_WEBHOOK: "true"
+  volumes:
+    - models:/app/backend/models
+    - data:/app/backend/data
+    - certs:/app/backend/certs
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_DB: intellimaintain
+      POSTGRES_USER: intellimaintain
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U intellimaintain"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # one-shot: certificates (SAN includes the compose hostname), schema, demo seed, model training
+  setup:
+    <<: *backend
+    command: >
+      sh -c "python -m intellimaintain.broker.certs --san mosquitto --san ${PUBLIC_HOST:-localhost} &&
+             python -m intellimaintain.db.seed &&
+             (test -f models/ids_model.joblib || python -m intellimaintain.ids.traffic) &&
+             (test -f models/predictive_model.joblib || python -m intellimaintain.ml.train)"
+    depends_on:
+      timescaledb: { condition: service_healthy }
+    restart: "no"
+
+  backend:
+    <<: *backend
+    ports: ["8000:8000"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  mosquitto:
+    image: iegomez/mosquitto-go-auth:latest
+    ports: ["8883:8883"]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/etc/mosquitto/mosquitto.conf:ro
+      - certs:/mosquitto/certs:ro
+      - mosquitto-data:/mosquitto/data
+    depends_on: [backend]
+    restart: unless-stopped
+
+  simulator:
+    <<: *backend
+    profiles: ["demo"]
+    command: ["python", "-m", "intellimaintain.simulator.device_sim"]
+    depends_on: [mosquitto]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  models:
+  data:
+  certs:
+  mosquitto-data:

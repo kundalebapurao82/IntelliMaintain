@@ -1,0 +1,5 @@
+paho-mqtt>=2.1
+numpy>=1.24
+smbus2>=0.4          # i2c backend (ADXL345)
+adafruit-circuitpython-ads1x15>=2.2   # i2c backend (ADS1115 for SCT-013 current clamp)
+pyserial>=3.5        # serial backend

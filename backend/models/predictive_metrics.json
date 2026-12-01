@@ -1,0 +1,143 @@
+{
+  "dataset": {
+    "windows": 25200,
+    "train": 17640,
+    "val": 3780,
+    "test": 3780,
+    "trajectories": 700,
+    "window": 30,
+    "horizon_hours": 168,
+    "rul_cap_hours": 1000
+  },
+  "failure_risk": {
+    "selected": "hist_gradient_boosting",
+    "val_roc_auc": {
+      "hist_gradient_boosting": 0.9483,
+      "random_forest": 0.9478
+    },
+    "test": {
+      "roc_auc": 0.9429,
+      "accuracy": 0.8836,
+      "precision": 0.7802,
+      "recall": 0.7314,
+      "f1": 0.755,
+      "brier": 0.0798
+    },
+    "feature_importance": {
+      "vib_norm_mean": 0.1513,
+      "vib_per_load": 0.1512,
+      "vib_norm_max": 0.1475,
+      "rise_per_load": 0.0918,
+      "temp_rise": 0.0754,
+      "temp_norm": 0.0493,
+      "crest_mean": 0.0487,
+      "temp_mean": 0.0477,
+      "kurtosis_mean": 0.038,
+      "peak_ratio_mean": 0.0351,
+      "current_ratio_max": 0.028,
+      "current_cv": 0.0274,
+      "current_ratio_mean": 0.0206,
+      "vib_trend": 0.0193,
+      "temp_std": 0.0181,
+      "vib_cv": 0.0175,
+      "current_trend": 0.0169,
+      "temp_trend": 0.0163
+    }
+  },
+  "fault_type": {
+    "test": {
+      "accuracy": 0.9272,
+      "macro_f1": 0.9267,
+      "per_class_f1": {
+        "normal": 0.9305,
+        "bearing_wear": 0.9934,
+        "imbalance_misalignment": 0.9721,
+        "overheating": 0.8932,
+        "electrical_fault": 0.8443
+      }
+    },
+    "labels": [
+      "normal",
+      "bearing_wear",
+      "imbalance_misalignment",
+      "overheating",
+      "electrical_fault"
+    ],
+    "confusion_matrix": [
+      [
+        1754,
+        2,
+        19,
+        8,
+        29
+      ],
+      [
+        4,
+        451,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        0,
+        453,
+        0,
+        0
+      ],
+      [
+        83,
+        0,
+        0,
+        435,
+        9
+      ],
+      [
+        110,
+        0,
+        0,
+        4,
+        412
+      ]
+    ]
+  },
+  "rul": {
+    "selected": "hist_gradient_boosting",
+    "val_rmse_hours": {
+      "hist_gradient_boosting": 221.2,
+      "random_forest": 223.84,
+      "pca_mlp": 224.27
+    },
+    "test": {
+      "mae_hours": 183.65,
+      "rmse_hours": 230.7,
+      "r2": 0.6174,
+      "mae_hours_rul_below_300": 134.35
+    }
+  },
+  "anomaly": {
+    "healthy_windows": 6298,
+    "score_p50": 0.4423,
+    "score_p995": 0.5989,
+    "test_roc_auc_degraded_vs_rest": 0.8844
+  },
+  "deep_learning": {
+    "architecture": "Conv1d x2 + GRU(48) + engineered features -> 3 heads",
+    "epochs": 25,
+    "failure_risk": {
+      "roc_auc": 0.9462,
+      "f1": 0.7662
+    },
+    "rul": {
+      "mae_hours": 170.85,
+      "rmse_hours": 241.38
+    },
+    "fault_type": {
+      "accuracy": 0.9198,
+      "macro_f1": 0.9191
+    }
+  },
+  "version": "v20260916-113200",
+  "trained_at": "2026-09-16T11:32:00.932173+00:00",
+  "training_seconds": 64.2
+}
